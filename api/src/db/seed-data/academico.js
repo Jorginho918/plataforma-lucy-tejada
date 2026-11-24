@@ -6,12 +6,13 @@ const APELLIDOS = ['Gómez', 'Rodríguez', 'Martínez', 'López', 'Hernández', 
   'Castro', 'Ortiz', 'Rojas', 'Morales', 'Jiménez', 'Cardona', 'Ospina', 'Giraldo', 'Zapata', 'Marín'];
 const BARRIOS = ['Cuba', 'Centro', 'Álamos', 'Boston', 'Villavicencio', 'Pinares', 'Ormaza', 'Kennedy', 'Los Alpes', 'Centenario'];
 const EDUCADORES = [
-  ['Carlos Andrés Ríos', 'educador@lucytejada.test', 'Teatro y Artes Escénicas'],
-  ['Marcela Quintero', 'educador2@lucytejada.test', 'Danza'],
+  // El educador i atiende el programa i (y el programa 7 vuelve al primero): Danza y Artes Visuales.
+  ['Carlos Andrés Ríos', 'educador@lucytejada.test', 'Danza y Artes Visuales'],
+  ['Marcela Quintero', 'educador2@lucytejada.test', 'Teatro'],
   ['Hernán Duque', 'educador3@lucytejada.test', 'Cuerdas Pulsadas'],
-  ['Luz Adriana Pineda', 'educador4@lucytejada.test', 'Coros y Canto'],
-  ['Jhon Fredy Salazar', 'educador5@lucytejada.test', 'Banda y Cuerdas Sinfónicas'],
-  ['Diana Patricia Arias', 'educador6@lucytejada.test', 'Artes Visuales'],
+  ['Luz Adriana Pineda', 'educador4@lucytejada.test', 'Cuerdas Sinfónicas'],
+  ['Jhon Fredy Salazar', 'educador5@lucytejada.test', 'Banda Músico Marcial'],
+  ['Diana Patricia Arias', 'educador6@lucytejada.test', 'Coros y Canto'],
 ];
 // [programa, descripción, [grupos: nombre, horario, salón]]
 const PROGRAMAS = [
@@ -64,7 +65,7 @@ export function sembrarAcademico(db, { hash }) {
   // Estudiantes y reparto en grupos (todos en uno; cada quinto en un segundo grupo).
   const estudiantes = [];
   for (let i = 0; i < CANTIDAD_ESTUDIANTES; i += 1) {
-    const nombre = `${NOMBRES[i % 20]} ${APELLIDOS[(i * 3) % 20]} ${APELLIDOS[(i * 7 + 1) % 20]}`;
+    const nombre = `${NOMBRES[i % 20]} ${APELLIDOS[(i * 3) % 20]} ${APELLIDOS[(i * 7 + 1 + Math.floor(i / 20) * 3) % 20]}`;
     const correo = i === 0 ? 'estudiante@lucytejada.test' : `est${String(i).padStart(2, '0')}@lucytejada.test`;
     const id = Number(usuario.run(nombre, correo, hash, 'estudiante', `32000${String(i).padStart(5, '0')}`).lastInsertRowid);
     const ciudad = i % 9 === 0 ? 'Santa Rosa de Cabal' : i % 6 === 0 ? 'Dosquebradas' : 'Pereira';
