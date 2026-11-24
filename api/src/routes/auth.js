@@ -5,6 +5,7 @@ import { requireAuth } from '../middleware/auth.js';
 import { firmarToken } from '../middleware/auth.js';
 import { hashPassword, verifyPassword, validarPolitica } from '../services/passwords.js';
 import { registrarAuditoria } from '../services/auditoria.js';
+import { crearUsuarioConClave } from '../services/usuarios.js';
 
 export const router = Router();
 
@@ -32,6 +33,26 @@ router.post(
     }
     registrarAuditoria(db, { usuarioId: u.id, accion: 'login_exitoso', entidad: 'usuarios', entidadId: u.id });
     res.json({ token: firmarToken(u), usuario: usuarioPublico(u) });
+  }),
+);
+
+const registroSchema = z.object({
+  nombre: z.string().trim().min(1),
+  correo: z.string().trim().email(),
+  clave: z.string().min(1),
+});
+
+// Autoregistro público: solo crea solicitantes de escenario (se ignora cualquier `rol` enviado).
+router.post(
+  '/registro',
+  ah(async (req, res) => {
+    const { nombre, correo, clave } = registroSchema.parse(req.body);
+    const problema = validarPolitica(clave);
+    if (problema) throw new HttpError(400, 'CLAVE_DEBIL', problema);
+    const db = req.app.locals.db;
+    const { usuario } = await crearUsuarioConClave(db, { nombre, correo, rol: 'solicitante_escenario', clave });
+    registrarAuditoria(db, { usuarioId: usuario.id, accion: 'registro_publico', entidad: 'usuarios', entidadId: usuario.id });
+    res.status(201).json({ usuario: usuarioPublico(usuario) });
   }),
 );
 

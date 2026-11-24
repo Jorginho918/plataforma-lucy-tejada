@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { ZodError } from 'zod';
 import { HttpError } from './errors.js';
 import { router as authRouter } from './routes/auth.js';
+import { router as usuariosRouter } from './routes/usuarios.js';
 
 const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
@@ -19,6 +20,7 @@ export function createApp(db, { rutasExtra } = {}) {
 
   // Las rutas de cada módulo se montan aquí.
   app.use('/api/auth', authRouter);
+  app.use('/api/usuarios', usuariosRouter);
   rutasExtra?.(app); // gancho para rutas solo de prueba
 
   app.use('/api', (_req, _res, next) => {
