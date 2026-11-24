@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 
 export default function Login() {
@@ -38,7 +38,8 @@ export default function Login() {
         <label htmlFor="clave">Contraseña</label>
         <input id="clave" type="password" autoComplete="current-password" required value={clave} onChange={(e) => setClave(e.target.value)} />
         <button className="boton" type="submit" disabled={enviando}>{enviando ? 'Ingresando…' : 'Ingresar'}</button>
-        <p className="ayuda"><a href="/privacidad">Aviso de privacidad y términos de uso</a></p>
+        <p className="ayuda">¿Quieres solicitar un escenario? <Link to="/registro">Crea tu cuenta</Link></p>
+        <p className="ayuda"><Link to="/privacidad">Aviso de privacidad y términos de uso</Link></p>
       </form>
     </main>
   );

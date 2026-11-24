@@ -20,5 +20,8 @@ export function consulta(filtros) {
   return s ? `?${s}` : '';
 }
 
+/** Pide confirmación antes de una acción difícil de deshacer (diálogo nativo, accesible por teclado). */
+export const confirmar = (mensaje) => window.confirm(mensaje);
+
 /** Muestra 'YYYY-MM-DDTHH:mm' como 'YYYY-MM-DD HH:mm'. */
 export const verFechaHora = (s) => (s ? s.replace('T', ' ') : '');

@@ -77,7 +77,8 @@ Fuera del prototipo (según el documento de Visión y Alcance): app móvil nativ
 Simplificaciones del prototipo:
 
 - No se envían correos: la clave temporal se muestra **una sola vez** al personal que crea la cuenta y debe cambiarse al primer ingreso. Las notificaciones automáticas quedan fuera.
-- El autoregistro público solo crea cuentas de *solicitante de escenario*.
+- El autoregistro público (`/registro`, enlazado desde el inicio de sesión) solo crea cuentas de *solicitante de escenario*.
+- Los estudiantes y educadores se crean desde sus secciones (con su perfil), no desde *Usuarios*; su rol no se puede cambiar después.
 - Los reportes se exportan en **CSV** (abre en Excel). PDF y Excel nativo quedan como mejora.
 - La escala de evaluación cualitativa es Inicial / En proceso / Logrado / Destacado sobre cuatro indicadores sembrados (Compromiso, Técnica, Participación, Progreso).
 - La tarifa de cada escenario es solo informativa.
@@ -92,4 +93,4 @@ Autenticación de dos factores, HTTPS/TLS, respaldos automáticos y plan de recu
 |---|---|---|
 | `PORT` | `3001` | Puerto de la API |
 | `DB_PATH` | `api/data/lucytejada.db` | Ruta de la base SQLite |
-| `JWT_SECRET` | secreto de desarrollo | Firma de las sesiones (cámbialo fuera de la demo) |
+| `JWT_SECRET` | aleatorio en cada arranque | Firma de las sesiones. Sin definirla, las sesiones se cierran al reiniciar el servidor; defínela para que persistan |

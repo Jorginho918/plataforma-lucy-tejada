@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useCarga } from '../hooks.js';
+import { confirmar } from '../util.js';
 import { Aviso, Campo, Cargando, Etiqueta, Tabla } from '../components/ui.jsx';
 
 const VACIO = { nombre: '', tipo: '', capacidad: '', descripcion: '', tarifaReferencia: '' };
@@ -35,6 +36,7 @@ export default function Escenarios() {
     window.scrollTo({ top: 0 });
   }
   async function alternar(x) {
+    if (x.activo && !confirmar(`¿Desactivar el escenario «${x.nombre}»? No se podrán hacer nuevas solicitudes sobre él.`)) return;
     setError(null);
     try {
       await api(`/escenarios/${x.id}`, { method: 'PATCH', body: { activo: !x.activo } });

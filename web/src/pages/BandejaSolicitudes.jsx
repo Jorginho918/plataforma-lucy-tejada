@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api/client.js';
 import { useCarga } from '../hooks.js';
-import { consulta, verFechaHora } from '../util.js';
+import { confirmar, consulta, verFechaHora } from '../util.js';
 import { Aviso, Campo, Cargando, Tabla } from '../components/ui.jsx';
 import { EstadoSolicitud } from '../components/EstadoSolicitud.jsx';
 
@@ -84,7 +84,7 @@ export default function BandejaSolicitudes() {
               titulo: 'Acciones',
               render: (s) => (
                 <span className="acciones">
-                  {s.estado === 'Pendiente' && <button className="boton boton-secundario boton-chico" onClick={() => ejecutar(s, 'revisar')}>Revisar</button>}
+                  {s.estado === 'Pendiente' && <button className="boton boton-secundario boton-chico" onClick={() => confirmar(`¿Pasar a revisión la solicitud de ${s.solicitanteNombre} para ${s.escenarioNombre}?`) && ejecutar(s, 'revisar')}>Revisar</button>}
                   {['Pendiente', 'En revisión'].includes(s.estado) && (
                     <>
                       <button className="boton boton-chico" onClick={() => abrir(s, 'aprobar')}>Aprobar</button>

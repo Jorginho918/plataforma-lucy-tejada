@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api/client.js';
 import { useCarga } from '../hooks.js';
+import { confirmar } from '../util.js';
 import { Aviso, Campo, Cargando, Etiqueta, Tabla } from '../components/ui.jsx';
 
 export default function Programas() {
@@ -22,6 +23,7 @@ export default function Programas() {
     }
   }
   async function alternar(p) {
+    if (p.activo && !confirmar(`¿Desactivar el programa «${p.nombre}»? Dejará de ofrecerse para nuevos grupos.`)) return;
     setError(null);
     try {
       await api(`/programas/${p.id}`, { method: 'PATCH', body: { activo: !p.activo } });

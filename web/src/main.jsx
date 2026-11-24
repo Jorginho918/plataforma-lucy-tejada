@@ -5,6 +5,7 @@ import { AuthProvider } from './auth/AuthContext.jsx';
 import RequireRole from './auth/RequireRole.jsx';
 import Layout from './components/Layout.jsx';
 import Login from './pages/Login.jsx';
+import Registro from './pages/Registro.jsx';
 import CambiarClave from './pages/CambiarClave.jsx';
 import Inicio from './pages/Inicio.jsx';
 import Privacidad from './pages/Privacidad.jsx';
@@ -55,6 +56,7 @@ createRoot(document.getElementById('root')).render(
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/registro" element={<Registro />} />
           <Route path="/cambiar-clave" element={<CambiarClave />} />
           <Route path="/privacidad" element={<Privacidad />} />
           <Route element={<RequireRole><Layout /></RequireRole>}>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../api/client.js';
 import { useCarga } from '../hooks.js';
 import { ETIQUETA_ROL } from '../menu.js';
+import { confirmar } from '../util.js';
 import { Aviso, Campo, Cargando, Etiqueta, Tabla } from '../components/ui.jsx';
 
 const VACIO = { nombre: '', correo: '', rol: 'administrativo' };
@@ -26,6 +27,7 @@ export default function Usuarios() {
     }
   }
   async function alternar(u) {
+    if (u.activo && !confirmar(`¿Desactivar la cuenta de ${u.nombre}? No podrá iniciar sesión.`)) return;
     setError(null);
     try {
       await api(`/usuarios/${u.id}`, { method: 'PATCH', body: { activo: !u.activo } });
@@ -53,7 +55,7 @@ export default function Usuarios() {
           <Campo id="u-correo" etiqueta="Correo electrónico"><input id="u-correo" type="email" required value={form.correo} onChange={cambiar('correo')} /></Campo>
           <Campo id="u-rol" etiqueta="Rol">
             <select id="u-rol" value={form.rol} onChange={cambiar('rol')}>
-              {Object.entries(ETIQUETA_ROL).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+              {Object.entries(ETIQUETA_ROL).filter(([v]) => !['estudiante', 'educador'].includes(v)).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
             </select>
           </Campo>
         </div>

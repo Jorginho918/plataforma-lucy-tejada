@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api, descargar } from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useCarga } from '../hooks.js';
+import { confirmar } from '../util.js';
 import { Aviso, Campo, Cargando, Etiqueta } from '../components/ui.jsx';
 import { EstadoSolicitud } from '../components/EstadoSolicitud.jsx';
 
@@ -34,7 +35,8 @@ export default function MantenimientoDetalle() {
   const m = datos?.mantenimiento;
   const gestiona = ['resp_mantenimiento', 'admin'].includes(usuario.rol);
 
-  async function llamar(ruta, cuerpo) {
+  async function llamar(ruta, cuerpo, mensaje) {
+    if (mensaje && !confirmar(mensaje)) return;
     setError(null);
     try {
       await api(`/mantenimientos/${id}/${ruta}`, { method: 'POST', body: cuerpo });
@@ -84,7 +86,7 @@ export default function MantenimientoDetalle() {
             {gestiona && m.estado !== 'Finalizada' && (
               <section className="tarjeta" aria-label="Acciones del responsable" style={{ margin: '1rem 0' }}>
                 <h2>Acciones</h2>
-                {m.estado === 'Pendiente' && <button className="boton" onClick={() => llamar('estado', { estado: 'En revisión' })}>Pasar a revisión</button>}
+                {m.estado === 'Pendiente' && <button className="boton" onClick={() => llamar('estado', { estado: 'En revisión' }, `¿Pasar a revisión la solicitud #${m.id}?`)}>Pasar a revisión</button>}
                 {m.estado === 'En revisión' && (
                   <>
                     <div className="barra">
@@ -99,17 +101,17 @@ export default function MantenimientoDetalle() {
                     </div>
                     {m.tipo ? (
                       <div className="barra">
-                        {usuario.rol === 'resp_mantenimiento' && <button className="boton" onClick={() => llamar('asignar', { responsableId: usuario.id })}>Asignarme esta solicitud</button>}
+                        {usuario.rol === 'resp_mantenimiento' && <button className="boton" onClick={() => llamar('asignar', { responsableId: usuario.id }, `¿Asignarte la solicitud #${m.id}?`)}>Asignarme esta solicitud</button>}
                         <Campo id="d-remitir" etiqueta="O remitir a otra dependencia">
                           <input id="d-remitir" value={remitidoA} onChange={(e) => setRemitidoA(e.target.value)} placeholder="Ej.: Secretaría de Infraestructura" />
                         </Campo>
-                        <button className="boton boton-secundario" disabled={!remitidoA.trim()} onClick={() => llamar('remitir', { remitidoA })}>Registrar remisión</button>
+                        <button className="boton boton-secundario" disabled={!remitidoA.trim()} onClick={() => llamar('remitir', { remitidoA }, `¿Registrar la remisión a «${remitidoA}»? Solo queda anotada aquí; la plataforma no avisa a esa dependencia.`)}>Registrar remisión</button>
                       </div>
                     ) : <p className="ayuda">Clasifica la solicitud para poder asignarla o remitirla.</p>}
                     <p className="ayuda">La remisión solo se registra aquí; la plataforma no se comunica con la otra dependencia.</p>
                   </>
                 )}
-                {m.estado === 'Asignada/Remitida' && <button className="boton" onClick={() => llamar('estado', { estado: 'En proceso' })}>Iniciar trabajo</button>}
+                {m.estado === 'Asignada/Remitida' && <button className="boton" onClick={() => llamar('estado', { estado: 'En proceso' }, `¿Iniciar el trabajo de la solicitud #${m.id}?`)}>Iniciar trabajo</button>}
                 {m.estado === 'En proceso' && (
                   <form onSubmit={finalizar} aria-label="Finalizar mantenimiento">
                     <Campo id="d-trabajo" etiqueta="Descripción del trabajo realizado (obligatoria)">

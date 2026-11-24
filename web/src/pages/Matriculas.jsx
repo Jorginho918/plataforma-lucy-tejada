@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api/client.js';
 import { useCarga } from '../hooks.js';
+import { confirmar } from '../util.js';
 import { Aviso, Campo, Cargando, Etiqueta, Tabla } from '../components/ui.jsx';
 
 export default function Matriculas() {
@@ -29,6 +30,7 @@ export default function Matriculas() {
     }
   }
   async function retirar(m) {
+    if (!confirmar(`¿Retirar a ${m.estudianteNombre} de este grupo? El cupo quedará libre y otra persona podría ocuparlo.`)) return;
     setError(null);
     setMensaje(null);
     try {

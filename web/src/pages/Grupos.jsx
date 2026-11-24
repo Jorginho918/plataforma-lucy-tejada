@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api/client.js';
 import { useCarga } from '../hooks.js';
+import { confirmar } from '../util.js';
 import { Aviso, Campo, Cargando, Etiqueta, Tabla } from '../components/ui.jsx';
 
 const VACIO = { programaId: '', nombre: '', educadorId: '', cupo: '', horario: '', salon: '', periodo: '2026-2' };
@@ -39,6 +40,7 @@ export default function Grupos() {
     window.scrollTo({ top: 0 });
   }
   async function alternar(g) {
+    if (g.activo && !confirmar(`¿Desactivar el grupo «${g.nombre}»? No admitirá nuevas matrículas.`)) return;
     setError(null);
     try {
       await api(`/grupos/${g.id}`, { method: 'PATCH', body: { activo: !g.activo } });
