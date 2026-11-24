@@ -10,6 +10,7 @@ import { router as estudiantesRouter } from './routes/estudiantes.js';
 import { router as educadoresRouter } from './routes/educadores.js';
 import { router as programasRouter } from './routes/programas.js';
 import { router as gruposRouter } from './routes/grupos.js';
+import { router as matriculasRouter } from './routes/matriculas.js';
 
 const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
@@ -29,6 +30,7 @@ export function createApp(db, { rutasExtra } = {}) {
   app.use('/api/educadores', educadoresRouter);
   app.use('/api/programas', programasRouter);
   app.use('/api/grupos', gruposRouter);
+  app.use('/api/matriculas', matriculasRouter);
   rutasExtra?.(app); // gancho para rutas solo de prueba
 
   app.use('/api', (_req, _res, next) => {
