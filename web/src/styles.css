@@ -117,3 +117,10 @@ tr:last-child td { border-bottom: 0; }
 .grafica { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem; }
 .cuadricula { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
 .pestanas { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+dl { margin: 0; }
+dl.rejilla { padding: 1rem; }
+dt { font-weight: 600; font-size: .9rem; color: var(--texto-suave); }
+dd { margin: 0 0 .5rem; }
+ol.tarjeta { padding-left: 2rem; }
+small { color: var(--texto-suave); }
+.cabecera small { color: inherit; }

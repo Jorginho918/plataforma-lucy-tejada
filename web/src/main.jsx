@@ -21,6 +21,16 @@ import GrupoDetalle from './pages/GrupoDetalle.jsx';
 import Reportes from './pages/Reportes.jsx';
 import Auditoria from './pages/Auditoria.jsx';
 import Perfil from './pages/Perfil.jsx';
+import Escenarios from './pages/Escenarios.jsx';
+import Disponibilidad from './pages/Disponibilidad.jsx';
+import NuevaSolicitud from './pages/NuevaSolicitud.jsx';
+import MisSolicitudes from './pages/MisSolicitudes.jsx';
+import BandejaSolicitudes from './pages/BandejaSolicitudes.jsx';
+import Mantenimientos from './pages/Mantenimientos.jsx';
+import NuevoMantenimiento from './pages/NuevoMantenimiento.jsx';
+import MantenimientoDetalle from './pages/MantenimientoDetalle.jsx';
+import Bienes from './pages/Bienes.jsx';
+import Historial from './pages/Historial.jsx';
 import './styles.css';
 
 const GESTION = ['administrativo', 'admin'];
@@ -66,6 +76,17 @@ createRoot(document.getElementById('root')).render(
             <Route path="reportes" element={proteger(GESTION, <Reportes />)} />
             <Route path="auditoria" element={proteger(['admin'], <Auditoria />)} />
             <Route path="perfil" element={proteger(undefined, <Perfil />)} />
+            {/* Release 1.2 · escenarios culturales */}
+            <Route path="escenarios" element={proteger(['solicitante_escenario', 'resp_escenarios', 'admin'], <Escenarios />)} />
+            <Route path="escenarios/:id/disponibilidad" element={proteger(['solicitante_escenario', 'resp_escenarios', 'admin'], <Disponibilidad />)} />
+            <Route path="solicitar" element={proteger(['solicitante_escenario'], <NuevaSolicitud />)} />
+            <Route path="mis-solicitudes" element={proteger(['solicitante_escenario'], <MisSolicitudes />)} />
+            <Route path="solicitudes" element={proteger(['resp_escenarios', 'admin'], <BandejaSolicitudes />)} />
+            <Route path="mantenimientos" element={proteger(['solicitante_mantenimiento', 'resp_mantenimiento', 'admin'], <Mantenimientos />)} />
+            <Route path="mantenimientos/nuevo" element={proteger(['solicitante_mantenimiento', 'resp_mantenimiento'], <NuevoMantenimiento />)} />
+            <Route path="mantenimientos/:id" element={proteger(['solicitante_mantenimiento', 'resp_mantenimiento', 'admin'], <MantenimientoDetalle />)} />
+            <Route path="bienes" element={proteger(['resp_mantenimiento', 'resp_escenarios', 'admin'], <Bienes />)} />
+            <Route path="historial" element={proteger(['resp_mantenimiento', 'resp_escenarios', 'admin'], <Historial />)} />
             {/* Las pantallas de los demás releases se registran aquí con proteger([...roles], <Pagina />). */}
           </Route>
           <Route path="*" element={<NoEncontrada />} />

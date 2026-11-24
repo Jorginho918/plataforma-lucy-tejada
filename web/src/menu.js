@@ -26,13 +26,20 @@ const informes = [
 ];
 const perfil = { ruta: '/perfil', etiqueta: 'Mi perfil' };
 
+// Release 1.2 · escenarios culturales
+const escenarios = { ruta: '/escenarios', etiqueta: 'Escenarios' };
+const bandeja = { ruta: '/solicitudes', etiqueta: 'Solicitudes de escenarios' };
+const mantenimientos = { ruta: '/mantenimientos', etiqueta: 'Mantenimiento' };
+const bienes = { ruta: '/bienes', etiqueta: 'Bienes' };
+const historial = { ruta: '/historial', etiqueta: 'Historial de mantenimiento' };
+
 export const menuPorRol = {
-  admin: [inicio, { ruta: '/usuarios', etiqueta: 'Usuarios' }, ...academico, ...informes, { ruta: '/auditoria', etiqueta: 'Auditoría' }, perfil],
+  admin: [inicio, { ruta: '/usuarios', etiqueta: 'Usuarios' }, ...academico, ...informes, escenarios, bandeja, mantenimientos, bienes, historial, { ruta: '/auditoria', etiqueta: 'Auditoría' }, perfil],
   administrativo: [inicio, ...academico, ...informes, perfil],
   educador: [inicio, { ruta: '/mis-grupos', etiqueta: 'Mis grupos' }, perfil],
   estudiante: [inicio, { ruta: '/mi-informacion', etiqueta: 'Mi información' }, perfil],
-  solicitante_escenario: [inicio, perfil],
-  resp_escenarios: [inicio, perfil],
-  solicitante_mantenimiento: [inicio, perfil],
-  resp_mantenimiento: [inicio, perfil],
+  solicitante_escenario: [inicio, escenarios, { ruta: '/solicitar', etiqueta: 'Solicitar escenario' }, { ruta: '/mis-solicitudes', etiqueta: 'Mis solicitudes' }, perfil],
+  resp_escenarios: [inicio, escenarios, bandeja, bienes, historial, perfil],
+  solicitante_mantenimiento: [inicio, mantenimientos, perfil],
+  resp_mantenimiento: [inicio, mantenimientos, bienes, historial, perfil],
 };
