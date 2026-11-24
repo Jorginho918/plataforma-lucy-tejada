@@ -1,0 +1,60 @@
+const CLAVE = 'lt_token';
+
+// localStorage puede no estar disponible (modo privado, sitio bloqueado): nunca debe romper la app.
+export function leerToken() {
+  try {
+    return localStorage.getItem(CLAVE);
+  } catch {
+    return null;
+  }
+}
+export function guardarToken(token) {
+  try {
+    if (token) localStorage.setItem(CLAVE, token);
+    else localStorage.removeItem(CLAVE);
+  } catch {
+    /* sin almacenamiento: la sesión dura lo que dure la pestaña */
+  }
+}
+
+export class ApiError extends Error {
+  constructor(message, status, code) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+/**
+ * Llama a la API. `body` se envía como JSON; `formData` como multipart.
+ * Lanza ApiError con el mensaje en español del servidor.
+ */
+export async function api(ruta, { method = 'GET', body, formData } = {}) {
+  const headers = {};
+  const token = leerToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let cuerpo;
+  if (formData) cuerpo = formData;
+  else if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    cuerpo = JSON.stringify(body);
+  }
+  let res;
+  try {
+    res = await fetch(`/api${ruta}`, { method, headers, body: cuerpo });
+  } catch {
+    throw new ApiError('No se pudo conectar con el servidor', 0, 'SIN_CONEXION');
+  }
+  const texto = await res.text();
+  let datos = null;
+  try {
+    datos = texto ? JSON.parse(texto) : null;
+  } catch {
+    /* respuesta no JSON */
+  }
+  if (!res.ok) {
+    if (res.status === 401 && token) window.dispatchEvent(new Event('lt:sesion-expirada'));
+    throw new ApiError(datos?.error?.message ?? 'Ocurrió un error inesperado', res.status, datos?.error?.code);
+  }
+  return datos;
+}
