@@ -12,6 +12,8 @@ import { router as programasRouter } from './routes/programas.js';
 import { router as gruposRouter } from './routes/grupos.js';
 import { router as matriculasRouter } from './routes/matriculas.js';
 import { router as asistenciaRouter } from './routes/asistencia.js';
+import { router as reportesRouter } from './routes/reportes.js';
+import { router as dashboardRouter } from './routes/dashboard.js';
 import { router as evaluacionesRouter, indicadoresRouter } from './routes/evaluaciones.js';
 import { router as miRouter } from './routes/mi.js';
 
@@ -37,6 +39,8 @@ export function createApp(db, { rutasExtra } = {}) {
   app.use('/api/matriculas', evaluacionesRouter); // antes que matriculasRouter (que es solo administrativo)
   app.use('/api/matriculas', matriculasRouter);
   app.use('/api/indicadores', indicadoresRouter);
+  app.use('/api/reportes', reportesRouter);
+  app.use('/api/dashboard', dashboardRouter);
   app.use('/api/mi', miRouter);
   rutasExtra?.(app); // gancho para rutas solo de prueba
 
