@@ -16,6 +16,8 @@ import { router as reportesRouter } from './routes/reportes.js';
 import { router as dashboardRouter } from './routes/dashboard.js';
 import { router as auditoriaRouter } from './routes/auditoria.js';
 import { router as perfilRouter } from './routes/perfil.js';
+import { router as escenariosRouter } from './routes/escenarios.js';
+import { router as solicitudesEscenarioRouter } from './routes/solicitudes-escenario.js';
 import { router as evaluacionesRouter, indicadoresRouter } from './routes/evaluaciones.js';
 import { router as miRouter } from './routes/mi.js';
 
@@ -45,6 +47,8 @@ export function createApp(db, { rutasExtra } = {}) {
   app.use('/api/dashboard', dashboardRouter);
   app.use('/api/auditoria', auditoriaRouter);
   app.use('/api/perfil', perfilRouter);
+  app.use('/api/escenarios', escenariosRouter);
+  app.use('/api/solicitudes-escenario', solicitudesEscenarioRouter);
   app.use('/api/mi', miRouter);
   rutasExtra?.(app); // gancho para rutas solo de prueba
 
