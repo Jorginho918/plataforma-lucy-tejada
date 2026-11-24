@@ -18,15 +18,19 @@ import { router as auditoriaRouter } from './routes/auditoria.js';
 import { router as perfilRouter } from './routes/perfil.js';
 import { router as escenariosRouter } from './routes/escenarios.js';
 import { router as solicitudesEscenarioRouter } from './routes/solicitudes-escenario.js';
+import { router as mantenimientoRouter, historialRouter } from './routes/mantenimiento.js';
 import { router as evaluacionesRouter, indicadoresRouter } from './routes/evaluaciones.js';
 import { router as miRouter } from './routes/mi.js';
 
 const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
 /** Construye la aplicación Express sobre una base de datos ya abierta. */
-export function createApp(db, { rutasExtra } = {}) {
+const uploadsPorDefecto = fileURLToPath(new URL('../uploads', import.meta.url));
+
+export function createApp(db, { rutasExtra, uploadsDir } = {}) {
   const app = express();
   app.locals.db = db;
+  app.locals.uploadsDir = uploadsDir ?? uploadsPorDefecto;
   app.use(cors());
   app.use(express.json({ limit: '1mb' }));
 
@@ -49,6 +53,8 @@ export function createApp(db, { rutasExtra } = {}) {
   app.use('/api/perfil', perfilRouter);
   app.use('/api/escenarios', escenariosRouter);
   app.use('/api/solicitudes-escenario', solicitudesEscenarioRouter);
+  app.use('/api/mantenimientos', mantenimientoRouter);
+  app.use('/api', historialRouter);
   app.use('/api/mi', miRouter);
   rutasExtra?.(app); // gancho para rutas solo de prueba
 
@@ -69,6 +75,10 @@ export function createApp(db, { rutasExtra } = {}) {
     }
     if (err?.type === 'entity.parse.failed') {
       return res.status(400).json({ error: { code: 'JSON_INVALIDO', message: 'El cuerpo de la solicitud no es JSON válido' } });
+    }
+    if (err?.name === 'MulterError') {
+      const mensaje = err.code === 'LIMIT_FILE_SIZE' ? 'El archivo supera el tamaño máximo de 5 MB' : 'No se pudo procesar el archivo adjunto';
+      return res.status(400).json({ error: { code: 'ARCHIVO_INVALIDO', message: mensaje } });
     }
     if (err instanceof ZodError) {
       const mensaje = err.issues.map((i) => `${i.path.join('.') || 'dato'}: ${i.message}`).join('; ');
