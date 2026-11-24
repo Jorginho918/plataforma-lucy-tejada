@@ -4,6 +4,7 @@ import { HttpError } from '../errors.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { registrarAuditoria } from '../services/auditoria.js';
 import { listarGrupos, obtenerGrupo } from '../services/grupos.js';
+import { exigirAccesoGrupo } from '../services/accesoGrupo.js';
 import { idNumero } from '../validators.js';
 
 export const router = Router();
@@ -42,6 +43,23 @@ function verificarReferencias(db, { programaId, educadorId }) {
 
 router.get('/', (req, res) => {
   res.json({ grupos: listarGrupos(req.app.locals.db, filtros.parse(req.query)) });
+});
+
+// Estudiantes con matrícula activa en el grupo: educador dueño o personal administrativo.
+router.get('/:id/estudiantes', (req, res) => {
+  const db = req.app.locals.db;
+  const grupo = exigirAccesoGrupo(db, req.user, idNumero.parse(req.params.id), { permitirAdministracion: true });
+  const estudiantes = db
+    .prepare(
+      `SELECT u.id, u.nombre, e.documento, m.id AS matricula_id
+       FROM matriculas m
+       JOIN estudiantes e ON e.usuario_id = m.estudiante_id
+       JOIN usuarios u ON u.id = m.estudiante_id
+       WHERE m.grupo_id = ? AND m.estado = 'Activa' ORDER BY u.nombre`,
+    )
+    .all(grupo.id)
+    .map((f) => ({ id: f.id, nombre: f.nombre, documento: f.documento, matriculaId: f.matricula_id }));
+  res.json({ grupo, estudiantes });
 });
 
 router.post('/', escritura, (req, res) => {
