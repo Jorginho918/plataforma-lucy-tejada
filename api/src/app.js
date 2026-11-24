@@ -1,0 +1,48 @@
+import express from 'express';
+import cors from 'cors';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { ZodError } from 'zod';
+import { HttpError } from './errors.js';
+
+const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
+
+/** Construye la aplicación Express sobre una base de datos ya abierta. */
+export function createApp(db) {
+  const app = express();
+  app.locals.db = db;
+  app.use(cors());
+  app.use(express.json({ limit: '1mb' }));
+
+  app.get('/api/health', (_req, res) => res.json({ ok: true }));
+
+  // Las rutas de cada módulo se montan aquí (Tasks 2 en adelante).
+
+  app.use('/api', (_req, _res, next) => {
+    next(new HttpError(404, 'NO_ENCONTRADO', 'Recurso no encontrado'));
+  });
+
+  // Producción local: sirve el frontend compilado si existe.
+  if (existsSync(webDist)) {
+    app.use(express.static(webDist));
+    app.get('*', (_req, res) => res.sendFile(`${webDist}/index.html`));
+  }
+
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, _req, res, _next) => {
+    if (err instanceof HttpError) {
+      return res.status(err.status).json({ error: { code: err.code, message: err.message } });
+    }
+    if (err?.type === 'entity.parse.failed') {
+      return res.status(400).json({ error: { code: 'JSON_INVALIDO', message: 'El cuerpo de la solicitud no es JSON válido' } });
+    }
+    if (err instanceof ZodError) {
+      const mensaje = err.issues.map((i) => `${i.path.join('.') || 'dato'}: ${i.message}`).join('; ');
+      return res.status(400).json({ error: { code: 'VALIDACION', message: mensaje } });
+    }
+    console.error(err);
+    res.status(500).json({ error: { code: 'ERROR_INTERNO', message: 'Error interno del servidor' } });
+  });
+
+  return app;
+}
