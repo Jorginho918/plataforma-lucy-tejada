@@ -6,3 +6,6 @@ export class HttpError extends Error {
     this.code = code;
   }
 }
+
+/** Envuelve un handler async para que sus errores lleguen al manejador global (Express 4). */
+export const ah = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);

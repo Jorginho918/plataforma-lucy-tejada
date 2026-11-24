@@ -4,11 +4,12 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ZodError } from 'zod';
 import { HttpError } from './errors.js';
+import { router as authRouter } from './routes/auth.js';
 
 const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
 /** Construye la aplicación Express sobre una base de datos ya abierta. */
-export function createApp(db) {
+export function createApp(db, { rutasExtra } = {}) {
   const app = express();
   app.locals.db = db;
   app.use(cors());
@@ -16,7 +17,9 @@ export function createApp(db) {
 
   app.get('/api/health', (_req, res) => res.json({ ok: true }));
 
-  // Las rutas de cada módulo se montan aquí (Tasks 2 en adelante).
+  // Las rutas de cada módulo se montan aquí.
+  app.use('/api/auth', authRouter);
+  rutasExtra?.(app); // gancho para rutas solo de prueba
 
   app.use('/api', (_req, _res, next) => {
     next(new HttpError(404, 'NO_ENCONTRADO', 'Recurso no encontrado'));
