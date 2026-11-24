@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes, Link } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext.jsx';
@@ -18,9 +18,14 @@ import Matriculas from './pages/Matriculas.jsx';
 import MiAcademico from './pages/MiAcademico.jsx';
 import MisGrupos from './pages/MisGrupos.jsx';
 import GrupoDetalle from './pages/GrupoDetalle.jsx';
+import Reportes from './pages/Reportes.jsx';
+import Auditoria from './pages/Auditoria.jsx';
+import Perfil from './pages/Perfil.jsx';
 import './styles.css';
 
 const GESTION = ['administrativo', 'admin'];
+// Recharts pesa bastante: el dashboard se carga solo cuando se visita.
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 
 /** Envuelve una página con la guarda de roles. */
 export const proteger = (roles, elemento) => <RequireRole roles={roles}>{elemento}</RequireRole>;
@@ -56,6 +61,11 @@ createRoot(document.getElementById('root')).render(
             <Route path="mi-informacion" element={proteger(['estudiante'], <MiAcademico />)} />
             <Route path="mis-grupos" element={proteger(['educador'], <MisGrupos />)} />
             <Route path="mis-grupos/:id" element={proteger(['educador'], <GrupoDetalle />)} />
+            {/* Release 1.1 · administración y consultas */}
+            <Route path="dashboard" element={proteger(GESTION, <Suspense fallback={<p role="status" className="cargando">Cargando…</p>}><Dashboard /></Suspense>)} />
+            <Route path="reportes" element={proteger(GESTION, <Reportes />)} />
+            <Route path="auditoria" element={proteger(['admin'], <Auditoria />)} />
+            <Route path="perfil" element={proteger(undefined, <Perfil />)} />
             {/* Las pantallas de los demás releases se registran aquí con proteger([...roles], <Pagina />). */}
           </Route>
           <Route path="*" element={<NoEncontrada />} />

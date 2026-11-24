@@ -25,6 +25,31 @@ export class ApiError extends Error {
   }
 }
 
+/** Descarga un archivo protegido (CSV) usando la sesión actual. */
+export async function descargar(ruta, nombreSugerido = 'reporte.csv') {
+  const token = leerToken();
+  let res;
+  try {
+    res = await fetch(`/api${ruta}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  } catch {
+    throw new ApiError('No se pudo conectar con el servidor', 0, 'SIN_CONEXION');
+  }
+  if (!res.ok) {
+    let datos = null;
+    try { datos = await res.json(); } catch { /* sin cuerpo JSON */ }
+    throw new ApiError(datos?.error?.message ?? 'No se pudo generar el reporte', res.status, datos?.error?.code);
+  }
+  const nombre = res.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1] ?? nombreSugerido;
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nombre;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 /**
  * Llama a la API. `body` se envía como JSON; `formData` como multipart.
  * Lanza ApiError con el mensaje en español del servidor.

@@ -20,13 +20,19 @@ const academico = [
   { ruta: '/matriculas', etiqueta: 'Matrículas' },
 ];
 
+const informes = [
+  { ruta: '/dashboard', etiqueta: 'Dashboard' },
+  { ruta: '/reportes', etiqueta: 'Reportes' },
+];
+const perfil = { ruta: '/perfil', etiqueta: 'Mi perfil' };
+
 export const menuPorRol = {
-  admin: [inicio, { ruta: '/usuarios', etiqueta: 'Usuarios' }, ...academico],
-  administrativo: [inicio, ...academico],
-  educador: [inicio, { ruta: '/mis-grupos', etiqueta: 'Mis grupos' }],
-  estudiante: [inicio, { ruta: '/mi-informacion', etiqueta: 'Mi información' }],
-  solicitante_escenario: [inicio],
-  resp_escenarios: [inicio],
-  solicitante_mantenimiento: [inicio],
-  resp_mantenimiento: [inicio],
+  admin: [inicio, { ruta: '/usuarios', etiqueta: 'Usuarios' }, ...academico, ...informes, { ruta: '/auditoria', etiqueta: 'Auditoría' }, perfil],
+  administrativo: [inicio, ...academico, ...informes, perfil],
+  educador: [inicio, { ruta: '/mis-grupos', etiqueta: 'Mis grupos' }, perfil],
+  estudiante: [inicio, { ruta: '/mi-informacion', etiqueta: 'Mi información' }, perfil],
+  solicitante_escenario: [inicio, perfil],
+  resp_escenarios: [inicio, perfil],
+  solicitante_mantenimiento: [inicio, perfil],
+  resp_mantenimiento: [inicio, perfil],
 };
