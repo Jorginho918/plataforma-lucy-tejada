@@ -130,11 +130,12 @@ describe('POST /api/auth/cambiar-clave', () => {
     expect(res.status).toBe(400);
   });
 
-  it('clave actual incorrecta → 401', async () => {
+  it('clave actual incorrecta → 403 (no 401, para no cerrar la sesión del usuario)', async () => {
     const { app, db } = makeTestApp();
     const ag = await agenteComo(app, db, 'estudiante');
     const res = await ag.post('/api/auth/cambiar-clave').send({ claveActual: 'mal', claveNueva: 'Nueva123!' });
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('CLAVE_ACTUAL_INCORRECTA');
   });
 
   it('clave válida quita la marca de clave temporal y permite iniciar sesión con la nueva', async () => {

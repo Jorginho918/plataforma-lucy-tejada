@@ -66,6 +66,29 @@ describe('GET /api/mi/academico (estudiante)', () => {
   });
 });
 
+describe('GET /api/mi/perfil (estudiante)', () => {
+  it('devuelve los datos completos del propio estudiante para precargar el formulario', async () => {
+    const c = await contexto();
+    const a = await c.sesion(c.ests[0]);
+    const res = await a.get('/api/mi/perfil');
+    expect(res.status).toBe(200);
+    expect(res.body.estudiante).toMatchObject({ id: c.ests[0].id, documento: '991', barrio: 'Cuba' });
+  });
+
+  it('guardar un cambio parcial conserva el resto de campos (no los borra)', async () => {
+    const c = await contexto();
+    const a = await c.sesion(c.ests[0]);
+    await a.patch('/api/mi/perfil').send({ telefono: '3101112222' });
+    const despues = (await a.get('/api/mi/perfil')).body.estudiante;
+    expect(despues).toMatchObject({ telefono: '3101112222', barrio: 'Cuba' });
+  });
+
+  it('otros roles reciben 403', async () => {
+    const c = await contexto();
+    expect((await (await c.sesion(c.profs[0])).get('/api/mi/perfil')).status).toBe(403);
+  });
+});
+
 describe('PATCH /api/mi/perfil (estudiante)', () => {
   it('actualiza contacto, pero ignora documento y rol', async () => {
     const c = await contexto();

@@ -37,10 +37,16 @@ router.get('/', (req, res) => {
   res.json({ usuarios: filas.map(listado) });
 });
 
+// Estos roles necesitan además un perfil (tablas estudiantes/educadores): se crean desde sus propias secciones.
+const CON_PERFIL = ['estudiante', 'educador'];
+
 router.post(
   '/',
   ah(async (req, res) => {
     const datos = crearSchema.parse(req.body);
+    if (CON_PERFIL.includes(datos.rol)) {
+      throw new HttpError(400, 'ROL_CON_PERFIL', 'Los estudiantes y educadores se registran desde sus secciones (Estudiantes / Educadores), con su perfil completo');
+    }
     const db = req.app.locals.db;
     const { usuario, claveTemporal } = await crearUsuarioConClave(db, datos);
     registrarAuditoria(db, { usuarioId: req.user.id, accion: 'usuario_creado', entidad: 'usuarios', entidadId: usuario.id, detalle: { rol: usuario.rol } });
@@ -56,6 +62,12 @@ router.patch('/:id', (req, res) => {
   if (!actual) throw new HttpError(404, 'NO_ENCONTRADO', 'Usuario no encontrado');
   if (datos.activo === false && id === req.user.id) {
     throw new HttpError(409, 'AUTO_DESACTIVACION', 'No puedes desactivar tu propia cuenta');
+  }
+  if (datos.rol !== undefined && datos.rol !== actual.rol) {
+    if (id === req.user.id) throw new HttpError(409, 'AUTO_CAMBIO_ROL', 'No puedes cambiar tu propio rol: el sistema podría quedarse sin administrador');
+    if (CON_PERFIL.includes(actual.rol) || CON_PERFIL.includes(datos.rol)) {
+      throw new HttpError(409, 'ROL_NO_CAMBIABLE', 'No se puede cambiar el rol de estudiantes o educadores, ni asignar esos roles a otra cuenta');
+    }
   }
   db.prepare(
     `UPDATE usuarios SET nombre=?, telefono=?, rol=?, activo=?, modificado_en=datetime('now','localtime') WHERE id=?`,

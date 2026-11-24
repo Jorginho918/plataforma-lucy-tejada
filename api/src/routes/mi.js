@@ -37,6 +37,10 @@ router.get('/academico', requireRole('estudiante'), (req, res) => {
   res.json({ matriculas: filas.map((f) => ({ ...f, evaluaciones: evaluaciones.all(f.id) })) });
 });
 
+router.get('/perfil', requireRole('estudiante'), (req, res) => {
+  res.json({ estudiante: obtenerEstudiante(req.app.locals.db, req.user.id) });
+});
+
 router.patch('/perfil', requireRole('estudiante'), (req, res) => {
   const db = req.app.locals.db;
   const d = perfilSchema.parse(req.body);

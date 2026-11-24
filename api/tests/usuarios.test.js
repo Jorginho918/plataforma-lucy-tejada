@@ -33,7 +33,7 @@ describe('/api/usuarios (solo admin)', () => {
   it('correo repetido → 409 y rol inválido → 400', async () => {
     const { app, db } = makeTestApp();
     const admin = await agenteComo(app, db, 'admin');
-    const base = { nombre: 'A', correo: 'a@x.test', rol: 'educador' };
+    const base = { nombre: 'A', correo: 'a@x.test', rol: 'resp_escenarios' };
     expect((await admin.post('/api/usuarios').send(base)).status).toBe(201);
     expect((await admin.post('/api/usuarios').send(base)).status).toBe(409);
     expect((await admin.post('/api/usuarios').send({ ...base, correo: 'b@x.test', rol: 'superheroe' })).status).toBe(400);
@@ -63,6 +63,39 @@ describe('/api/usuarios (solo admin)', () => {
     const { app, db } = makeTestApp();
     const admin = await agenteComo(app, db, 'admin');
     expect((await admin.patch('/api/usuarios/9999').send({ activo: false })).status).toBe(404);
+  });
+});
+
+describe('integridad de roles de usuario (revisión final)', () => {
+  it('crear estudiantes o educadores desde /api/usuarios → 400 (deben registrarse en su sección con su perfil)', async () => {
+    const { app, db } = makeTestApp();
+    const admin = await agenteComo(app, db, 'admin');
+    for (const rol of ['estudiante', 'educador']) {
+      const r = await admin.post('/api/usuarios').send({ nombre: 'X', correo: `${rol}@x.test`, rol });
+      expect(r.status, rol).toBe(400);
+    }
+    expect(db.prepare("SELECT COUNT(*) n FROM usuarios WHERE correo LIKE '%@x.test'").get().n).toBe(0);
+  });
+
+  it('el rol de un estudiante o educador no se puede cambiar, ni asignar esos roles a otra cuenta', async () => {
+    const { app, db } = makeTestApp();
+    const admin = await agenteComo(app, db, 'admin');
+    const prof = crearUsuario(db, { rol: 'educador' });
+    const otro = crearUsuario(db, { rol: 'resp_escenarios' });
+    expect((await admin.patch(`/api/usuarios/${prof.id}`).send({ rol: 'resp_escenarios' })).status).toBe(409);
+    expect((await admin.patch(`/api/usuarios/${otro.id}`).send({ rol: 'estudiante' })).status).toBe(409);
+    expect(db.prepare('SELECT rol FROM usuarios WHERE id=?').get(prof.id).rol).toBe('educador');
+  });
+
+  it('un admin no puede cambiar su propio rol ni quitar al último administrador activo', async () => {
+    const { app, db } = makeTestApp();
+    const admin = await agenteComo(app, db, 'admin');
+    const r = await admin.patch(`/api/usuarios/${admin.usuario.id}`).send({ rol: 'resp_escenarios' });
+    expect(r.status).toBe(409);
+    expect(db.prepare('SELECT rol FROM usuarios WHERE id=?').get(admin.usuario.id).rol).toBe('admin');
+    // otro admin sí puede ser degradado mientras quede este
+    const otroAdmin = crearUsuario(db, { rol: 'admin' });
+    expect((await admin.patch(`/api/usuarios/${otroAdmin.id}`).send({ rol: 'resp_escenarios' })).status).toBe(200);
   });
 });
 

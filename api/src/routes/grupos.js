@@ -41,7 +41,7 @@ function verificarReferencias(db, { programaId, educadorId }) {
   }
 }
 
-router.get('/', (req, res) => {
+router.get('/', requireRole('administrativo', 'admin', 'educador'), (req, res) => {
   res.json({ grupos: listarGrupos(req.app.locals.db, filtros.parse(req.query)) });
 });
 

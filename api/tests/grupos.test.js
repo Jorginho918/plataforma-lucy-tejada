@@ -32,10 +32,14 @@ describe('/api/programas', () => {
     expect((await adm.patch('/api/programas/9999').send({ activo: false })).status).toBe(404);
   });
 
-  it('cualquier usuario autenticado puede leer; escribir exige administrativo/admin', async () => {
+  it('leer programas es para administrativo, admin y educador; escribir exige administrativo/admin', async () => {
     const { app, db } = await contexto();
     const est = await agenteComo(app, db, 'estudiante');
-    expect((await est.get('/api/programas')).status).toBe(200);
+    const prof = await agenteComo(app, db, 'educador');
+    const solicitante = await agenteComo(app, db, 'solicitante_escenario');
+    expect((await prof.get('/api/programas')).status).toBe(200);
+    expect((await est.get('/api/programas')).status).toBe(403);
+    expect((await solicitante.get('/api/programas')).status).toBe(403);
     expect((await est.post('/api/programas').send({ nombre: 'Teatro' })).status).toBe(403);
     expect((await request(app).get('/api/programas')).status).toBe(401);
   });
@@ -86,6 +90,14 @@ describe('/api/grupos', () => {
     const ok = await c.adm.patch(`/api/grupos/${g.id}`).send({ cupo: 2, salon: 'Salón 9' });
     expect(ok.status).toBe(200);
     expect(ok.body.grupo).toMatchObject({ cupo: 2, salon: 'Salón 9', cupoOcupado: 2 });
+  });
+
+  it('listar grupos no está abierto a estudiantes ni a cuentas externas; el educador sí puede', async () => {
+    const c = await contexto();
+    expect((await (await agenteComo(c.app, c.db, 'educador')).get('/api/grupos')).status).toBe(200);
+    expect((await (await agenteComo(c.app, c.db, 'estudiante')).get('/api/grupos')).status).toBe(403);
+    expect((await (await agenteComo(c.app, c.db, 'solicitante_escenario')).get('/api/grupos')).status).toBe(403);
+    expect((await (await agenteComo(c.app, c.db, 'solicitante_mantenimiento')).get('/api/grupos')).status).toBe(403);
   });
 
   it('educador y estudiante no pueden crear grupos', async () => {

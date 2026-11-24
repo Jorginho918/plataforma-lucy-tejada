@@ -69,7 +69,7 @@ router.post(
     const db = req.app.locals.db;
     const u = db.prepare('SELECT * FROM usuarios WHERE id = ?').get(req.user.id);
     if (!(await verifyPassword(claveActual, u.clave_hash))) {
-      throw new HttpError(401, 'CREDENCIALES', 'La clave actual no es correcta');
+      throw new HttpError(403, 'CLAVE_ACTUAL_INCORRECTA', 'La clave actual no es correcta');
     }
     const problema = validarPolitica(claveNueva);
     if (problema) throw new HttpError(400, 'CLAVE_DEBIL', problema);

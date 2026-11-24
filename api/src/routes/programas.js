@@ -13,7 +13,7 @@ const editarSchema = z.object({ nombre: z.string().trim().min(1).optional(), des
 const publico = (p) => ({ id: p.id, nombre: p.nombre, descripcion: p.descripcion, activo: !!p.activo });
 const escritura = requireRole('administrativo', 'admin');
 
-router.get('/', (req, res) => {
+router.get('/', requireRole('administrativo', 'admin', 'educador'), (req, res) => {
   const filas = req.app.locals.db.prepare('SELECT * FROM programas ORDER BY nombre').all();
   res.json({ programas: filas.map(publico) });
 });
