@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { openDb } from './index.js';
 import { sembrarAcademico } from './seed-data/academico.js';
+import { sembrarEscenarios } from './seed-data/escenarios.js';
 
 export const CLAVE_DEMO = 'Lucy2026!';
 
@@ -37,6 +38,13 @@ export function sembrar(db) {
     sembrarAcademico(db, { hash });
     const insertar = db.prepare('INSERT INTO usuarios (nombre,correo,clave_hash,rol,debe_cambiar_clave) VALUES (?,?,?,?,0)');
     USUARIOS_DEMO.filter((u) => !['educador', 'estudiante'].includes(u.rol)).forEach((u) => insertar.run(u.nombre, u.correo, hash, u.rol));
+    const idDe = (rol) => db.prepare('SELECT id FROM usuarios WHERE rol = ? ORDER BY id LIMIT 1').get(rol).id;
+    sembrarEscenarios(db, {
+      solicitanteId: idDe('solicitante_escenario'),
+      solicitanteMantId: idDe('solicitante_mantenimiento'),
+      respEscId: idDe('resp_escenarios'),
+      respMantId: idDe('resp_mantenimiento'),
+    });
   })();
 }
 
