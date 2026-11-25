@@ -53,7 +53,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="pie">
-        Prototipo académico con datos ficticios · <NavLink to="/privacidad">Aviso de privacidad y términos de uso</NavLink>
+        <NavLink to="/privacidad">Aviso de privacidad y términos de uso</NavLink>
       </footer>
     </>
   );
