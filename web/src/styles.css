@@ -42,19 +42,15 @@ a { color: var(--primario); }
   display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem;
 }
 .marca { font-size: 1.05rem; }
-.nav { flex: 1 1 100%; order: 3; display: none; }
-.nav.abierto { display: block; }
-.nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .25rem; }
+.nav { flex: 1 1 100%; order: 3; }
+.nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: row; flex-wrap: wrap; gap: .25rem; }
 .nav a { display: block; padding: .5rem .75rem; border-radius: var(--radio); text-decoration: none; }
 .nav a:hover { background: var(--primario-oscuro); }
 .nav a.active { background: #fff; color: var(--primario); font-weight: 600; }
-.boton-menu { margin-left: auto; }
 .usuario { display: flex; align-items: center; gap: .75rem; flex: 1 1 100%; order: 2; justify-content: space-between; }
 .usuario small { display: block; opacity: .85; }
 @media (min-width: 900px) {
-  .boton-menu { display: none; }
-  .nav { display: block; flex: 1 1 auto; order: 2; }
-  .nav ul { flex-direction: row; flex-wrap: wrap; }
+  .nav { flex: 1 1 auto; order: 2; }
   .usuario { flex: 0 0 auto; order: 3; }
 }
 
@@ -79,7 +75,7 @@ a { color: var(--primario); }
 .boton:hover:not(:disabled) { background: var(--primario-oscuro); }
 .boton:disabled { opacity: .6; cursor: not-allowed; }
 .boton-secundario { background: transparent; color: var(--primario); }
-.cabecera .boton-secundario, .cabecera .boton-menu { color: #fff; border-color: #fff; background: transparent; }
+.cabecera .boton-secundario { color: #fff; border-color: #fff; background: transparent; }
 .boton-peligro { background: var(--error); border-color: var(--error); }
 .boton-chico { padding: .25rem .6rem; font-size: .9rem; }
 

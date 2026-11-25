@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { menuPorRol, ETIQUETA_ROL } from '../menu.js';
@@ -6,7 +5,6 @@ import { menuPorRol, ETIQUETA_ROL } from '../menu.js';
 export default function Layout() {
   const { usuario, logout } = useAuth();
   const navegar = useNavigate();
-  const [abierto, setAbierto] = useState(false);
   const opciones = menuPorRol[usuario.rol] ?? [];
 
   const salir = () => {
@@ -20,20 +18,11 @@ export default function Layout() {
       <header className="cabecera">
         <div className="cabecera-interior">
           <span className="marca">Centro Cultural <strong>Lucy Tejada</strong></span>
-          <button
-            type="button"
-            className="boton boton-menu"
-            aria-expanded={abierto}
-            aria-controls="navegacion"
-            onClick={() => setAbierto((a) => !a)}
-          >
-            Menú
-          </button>
-          <nav id="navegacion" aria-label="Principal" className={abierto ? 'nav abierto' : 'nav'}>
+          <nav id="navegacion" aria-label="Principal" className="nav">
             <ul>
               {opciones.map((o) => (
                 <li key={o.ruta}>
-                  <NavLink to={o.ruta} end={o.ruta === '/'} onClick={() => setAbierto(false)}>
+                  <NavLink to={o.ruta} end={o.ruta === '/'}>
                     {o.etiqueta}
                   </NavLink>
                 </li>
