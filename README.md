@@ -14,17 +14,37 @@ Fuente de verdad: *Documento de Visión y Alcance* (17/09/2026). Diseño y plan 
 
 - Node.js 20 o superior (probado con Node 24) y npm.
 
-## Puesta en marcha (dos comandos)
+## Cómo hacerlo funcionar
+
+1. **Instala Node.js** (versión 20 o superior) desde https://nodejs.org. Comprueba con `node -v`.
+2. **Descarga el proyecto** y entra a su carpeta:
+
+```powershell
+git clone https://github.com/Jorginho918/plataforma-lucy-tejada.git
+cd plataforma-lucy-tejada
+```
+
+3. **Instala las dependencias** (API y frontend, una sola vez):
 
 ```powershell
 npm install
+```
+
+4. **Crea la base de datos con los datos de demostración** (una sola vez; si lo repites, borra y recrea todo):
+
+```powershell
 npm run seed
+```
+
+5. **Arranca la plataforma** (compila el frontend y levanta todo):
+
+```powershell
 npm start
 ```
 
-1. `npm install` instala la API y el frontend (workspaces).
-2. `npm run seed` crea la base de datos SQLite (`api/data/lucytejada.db`) con los datos de demostración. Es repetible: borra y vuelve a crear todo.
-3. `npm start` compila el frontend y levanta todo en **http://localhost:3001**.
+6. **Abre http://localhost:3001** en el navegador e inicia sesión con alguno de los usuarios de la tabla de abajo (contraseña `Lucy2026!`). Para detener el servidor, `Ctrl+C` en la terminal.
+
+Si cambias de puerto o algo no arranca: el puerto 3001 debe estar libre (ver variables de entorno al final).
 
 Para desarrollar con recarga automática: `npm run dev` (API en el puerto 3001 y frontend en http://localhost:5173).
 
