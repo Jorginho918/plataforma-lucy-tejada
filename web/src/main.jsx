@@ -9,6 +9,7 @@ import Registro from './pages/Registro.jsx';
 import CambiarClave from './pages/CambiarClave.jsx';
 import Inicio from './pages/Inicio.jsx';
 import Privacidad from './pages/Privacidad.jsx';
+import OlvideClave from './pages/OlvideClave.jsx';
 import Usuarios from './pages/Usuarios.jsx';
 import Estudiantes from './pages/Estudiantes.jsx';
 import EstudianteForm from './pages/EstudianteForm.jsx';
@@ -59,6 +60,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="/registro" element={<Registro />} />
           <Route path="/cambiar-clave" element={<CambiarClave />} />
           <Route path="/privacidad" element={<Privacidad />} />
+          <Route path="/olvide-clave" element={<OlvideClave />} />
           <Route element={<RequireRole><Layout /></RequireRole>}>
             <Route index element={<Inicio />} />
             {/* Release 1.0 · gestión académica */}

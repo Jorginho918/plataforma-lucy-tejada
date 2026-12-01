@@ -97,6 +97,7 @@ Fuera del prototipo (según el documento de Visión y Alcance): app móvil nativ
 Simplificaciones del prototipo:
 
 - No se envían correos: la clave temporal se muestra **una sola vez** al personal que crea la cuenta y debe cambiarse al primer ingreso. Las notificaciones automáticas quedan fuera.
+- **Contraseña olvidada:** como no se envían correos, la pantalla `/olvide-clave` (enlazada desde el inicio de sesión) indica a quién acudir. El administrador (en *Usuarios*) o el personal administrativo (en *Estudiantes* y *Educadores*) genera una clave temporal que se cambia en el primer ingreso.
 - El autoregistro público (`/registro`, enlazado desde el inicio de sesión) solo crea cuentas de *solicitante de escenario*.
 - Los estudiantes y educadores se crean desde sus secciones (con su perfil), no desde *Usuarios*; su rol no se puede cambiar después.
 - Los reportes se exportan en **CSV** (abre en Excel). PDF y Excel nativo quedan como mejora.
