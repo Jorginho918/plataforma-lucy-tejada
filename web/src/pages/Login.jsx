@@ -38,8 +38,8 @@ export default function Login() {
         <label htmlFor="clave">Contraseña</label>
         <input id="clave" type="password" autoComplete="current-password" required value={clave} onChange={(e) => setClave(e.target.value)} />
         <button className="boton" type="submit" disabled={enviando}>{enviando ? 'Ingresando…' : 'Ingresar'}</button>
-        <p className="ayuda">¿Quieres solicitar un escenario? <Link to="/registro">Crea tu cuenta</Link></p>
-        <p className="ayuda"><Link to="/privacidad">Aviso de privacidad y términos de uso</Link></p>
+        <p className="ayuda centrado">¿Quieres solicitar un escenario? <Link to="/registro">Crea tu cuenta</Link></p>
+        <p className="ayuda centrado"><Link to="/privacidad">Aviso de privacidad y términos de uso</Link></p>
       </form>
     </main>
   );
